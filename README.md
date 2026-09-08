@@ -1,0 +1,1 @@
+# org.goldendict.goldendict
