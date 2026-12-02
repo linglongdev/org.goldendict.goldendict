@@ -1,0 +1,86 @@
+version: "1"
+
+package:
+  id: org.goldendict.goldendict
+  name: goldendict
+  version: 1.5.0.1
+  kind: app
+  description: |
+    A feature-rich dictionary lookup program with support for
+    multiple dictionary formats and online lookup.
+
+command:
+  - /opt/apps/org.goldendict.goldendict/files/bin/goldendict
+
+base: org.deepin.base/23.1.0
+runtime: org.deepin.runtime.dtk/23.1.0
+
+sources:
+  - kind: archive
+    url: https://share.cicd.getdeepin.org/ziggy-pool/linyaps-apps-packaging-CI/25M8.top500-init.stage-1.sysRepo/goldendict_1.5.0.orig.tar.gz
+    digest: d31a2d155950f618bdac1c5dbb4fe2314e44f26dfd347f4e3ac57754d64e454d
+    name: goldendict
+  - kind: file
+    url: https://share.cicd.getdeepin.org/ziggy-pool/linyaps-apps-packaging-CI/25M8.top500-init.stage-1.sysRepo/goldendict_1.5.0-1.debian.tar.xz
+    digest: 39de27f9bb682a4adffb67b98f4f3f7caa057cbb39ee0c27c4ad7a4c1de2be91
+    name: debian.tar.xz
+
+build: |
+  export QT_SELECT=5
+  cd /project/linglong/sources
+  tar -xf debian.tar.xz
+  cd /project/linglong/sources/goldendict/goldendict-1.5.0
+  for p in $(cat /project/linglong/sources/debian/patches/series); do
+    patch -p1 < /project/linglong/sources/debian/patches/$p
+  done
+  qmake -makefile CONFIG+=chinese_conversion_support CONFIG+=no_epwing_support PREFIX=${PREFIX} goldendict.pro
+  make -j$(nproc)
+  make install
+
+buildext:
+  apt:
+    build_depends:
+      - build-essential
+      - pkg-config
+      - qttools5-dev-tools
+      - qtbase5-dev
+      - qt5-qmake
+      - libqt5svg5-dev
+      - libqt5webkit5-dev
+      - libqt5x11extras5-dev
+      - qtmultimedia5-dev
+      - qttools5-dev
+      - libphonon4qt5-dev
+      - libhunspell-dev
+      - libvorbis-dev
+      - libao-dev
+      - libavutil-dev
+      - libavformat-dev
+      - libavcodec-dev
+      - libswresample-dev
+      - libbz2-dev
+      - liblzo2-dev
+      - liblzma-dev
+      - libzstd-dev
+      - libtiff-dev
+      - libx11-dev
+      - libxtst-dev
+      - x11proto-record-dev
+      - zlib1g-dev
+      - libopencc-dev
+    depends:
+      - libqt5webkit5
+      - libqt5multimedia5-plugins
+      - libqt5svg5
+      - libqt5x11extras5
+      - libphonon4qt5-4
+      - libhunspell-1.7-0
+      - libvorbis0a
+      - libvorbisfile3
+      - libao4
+      - libavcodec60
+      - libavformat60
+      - libavutil58
+      - libswresample4
+      - liblzo2-2
+      - libopencc1.1
